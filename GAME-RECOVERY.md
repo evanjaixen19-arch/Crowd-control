@@ -17,3 +17,9 @@ Rooms with no connected controllers expire after 30 minutes while the server is 
 Open `/api/health` on the public game. It should return `recovery.enabled: true` and `recovery.unavailable: false`. If `enabled` is false, the service has no DATABASE_URL and remains in-memory only. If initial database setup fails, the new server fails startup rather than silently discarding saved rooms; inspect Render logs and the database connection. Health returns 503 while a running server cannot save.
 
 Test in a private room: connect three controllers, submit an answer, pause, and restart the Render service. Reopen the same host/controller browsers, verify the code and submitted answer, then resume. This needs one real restart to validate your actual database and hosting configuration. Automated tests use an injected store and simulate restarts and database failures without paid resources or credentials.
+
+## Neon CLI setup in this workspace
+
+`neon.ts` declares the existing Postgres-only setup and leaves existing branch settings unchanged. The local, Git-ignored `.neon` link selects project `rapid-brook-27531221`, branch `production`. Run `neon deploy` to reconcile config and pull variables into `.env.local`. The server loads `.env.local` and then `.env`, without overriding values already supplied by the hosting environment. Vite does not expose DATABASE_URL to browser code.
+
+Neon CLI env pulling configures this Mac; it does **not** change Render's Environment settings. Copy the production branch's pooled connection string from the Neon console to Render as server-only `DATABASE_URL`, then save and deploy. The public health endpoint confirms activation without exposing the string. Never run a second production app instance as a connectivity check: starting it claims the single-writer role. Use a temporary Neon branch for local restart tests; restore the production link and remove the test branch afterward.

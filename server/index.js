@@ -1,3 +1,4 @@
+import './environment.js';
 import express from 'express';
 import {openRecoveryStore} from './recovery-store.js';
 import {publicAddress} from './network.js';

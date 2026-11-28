@@ -12,3 +12,4 @@ tools/voice/.cache/
 /*.zip
 /samples/
 /tools/
+.neon
