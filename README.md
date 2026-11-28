@@ -210,3 +210,7 @@ After creating a room, the host chooses Real Party or Practice Party, Family/Adu
 ### Prompt writing
 
 The bank contains 220 head-to-head setups and 40 three-line finales, split into Family and Adult categories. The latest editorial pass refreshes 56 setups and their matching safety/bot answers. Prompts use short, specific situations with an open punchline: suspicious product features, awkward announcements, invented names, and fill-in-the-blanks. Avoid trivia, required celebrity knowledge, supplied punchlines, and jokes aimed at a real player's identity. Finale setups should support three distinct short answers rather than one answer split into three lines. Keep prompt IDs stable when editing; update the matching entry in `server/safety-bank.json` at the same time. Room history tracks prompt text, so edited prompts can appear as fresh material while active matches retain their saved setup.
+
+### Accessibility controls
+
+Open **Host Settings**, enable **Untimed play**, and save before starting to remove writing, voting, and tutorial deadlines. Reveals and result screens still advance automatically; the host can Pause or Skip. The interface includes a skip link, focus indicators, phase announcements, reduced-motion support, and an option to pause the automatic awards transition. See `ACCESSIBILITY.md` for checks performed and remaining audit work; no ADA/WCAG compliance claim is made.

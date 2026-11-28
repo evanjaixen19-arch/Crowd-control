@@ -3,7 +3,8 @@ export const SETTINGS=JSON.parse(readFileSync(new URL('../src/game-settings.json
 export function updateSettings(current,patch){
  if(!patch||typeof patch!=='object'||Array.isArray(patch)||Object.keys(patch).length===0)throw Error('Choose your game settings first.');
  for(const [key,value]of Object.entries(patch)){
-  if(key==='roasts'){if(!SETTINGS.roasts.some(option=>option.value===value))throw Error('Choose Off, Gentle, or Playful roasts.');}
+  if(key==='untimed'){if(typeof value!=='boolean')throw Error('Choose a valid untimed setting.');}
+  else if(key==='roasts'){if(!SETTINGS.roasts.some(option=>option.value===value))throw Error('Choose Off, Gentle, or Playful roasts.');}
   else if(!Object.hasOwn(SETTINGS.timers,key)||!SETTINGS.timers[key].values.includes(value))throw Error('Choose one of the available timer values.');
  }
  return {...current,...patch};
