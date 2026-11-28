@@ -4,6 +4,9 @@ import {readFile} from 'node:fs/promises';
 const root=new URL('../',import.meta.url);
 test('every announcer cue has a valid bundled offline recording and matching caption',async()=>{
  const lines=JSON.parse(await readFile(new URL('src/voice-lines.json',root),'utf8'));
+ const quips=JSON.parse(await readFile(new URL('src/announcer-quips.json',root),'utf8'));
+ const resultCues=new Set(Object.values(quips).flat());
+ for(const key of resultCues)assert.equal(typeof lines[key],'string',`${key} needs a matching caption`);
  const manifest=JSON.parse(await readFile(new URL('public/voice/manifest.json',root),'utf8'));
  assert.equal(manifest.voice,'am_fenrir');
  for(const [key,text]of Object.entries(lines)){
@@ -14,6 +17,6 @@ test('every announcer cue has a valid bundled offline recording and matching cap
   assert.equal(manifest.clips[key].text,text);
   const duration=(audio.length-44)/audio.readUInt32LE(28);
   assert.ok(duration>0);assert.ok(Math.abs(duration-manifest.clips[key].duration)<.001);
-  if(key.startsWith('results')||key==='tie'||key==='noVotes'||key==='sweep')assert.ok(duration<7,`${key} must fit its results timer`);
+  if(resultCues.has(key)||key.startsWith('results')||key==='tie'||key==='noVotes'||key==='sweep')assert.ok(duration<7,`${key} must fit its results timer`);
  }
 });

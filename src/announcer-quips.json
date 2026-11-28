@@ -1,0 +1,37 @@
+{
+  "close": [
+    "close0",
+    "close1",
+    "close2"
+  ],
+  "tie": [
+    "tie",
+    "tie1",
+    "tie2"
+  ],
+  "comeback": [
+    "comeback0",
+    "comeback1",
+    "comeback2"
+  ],
+  "lead": [
+    "lead0",
+    "lead1",
+    "lead2"
+  ],
+  "regular": [
+    "results0",
+    "results1",
+    "results2",
+    "results3",
+    "results4"
+  ],
+  "sweep": [
+    "sweep",
+    "sweep1",
+    "sweep2"
+  ],
+  "noVotes": [
+    "noVotes"
+  ]
+}

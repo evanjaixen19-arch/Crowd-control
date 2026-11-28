@@ -2,8 +2,10 @@ import {useEffect,useRef,useState} from 'react';
 import lines from './voice-lines.json';
 import roastLines from './roast-lines.json';
 import gentleLines from './roast-gentle.json';
+import quips from './announcer-quips.json';
+import {selectQuip,type QuipHistory} from '../shared/announcer.js';
 
-type Game={settings:{roasts:'off'|'gentle'|'playful'};code:string;phase:string;round:number;index:number;paused:boolean;players:{name:string;score:number}[];match:null|{sweep?:unknown;answers:{votes?:number;author?:string;missing?:boolean}[]}};
+type Game={settings:{roasts:'off'|'gentle'|'playful'};code:string;phase:string;round:number;index:number;paused:boolean;players:{name:string;score:number}[];match:null|{id:string;announcerMoment?:string;sweep?:unknown;answers:{votes?:number;author?:string;missing?:boolean}[]}};
 type Cue=keyof typeof lines;
 export function announcementCue(s:Game):Cue|null {
  if(s.paused)return 'pause';
@@ -37,6 +39,7 @@ function namedRoast(s:Game):{kind:RoastKind;name:string}|null{
 export default function Announcer({game,muted,onTestEffect}:{game:Game;muted:boolean;onTestEffect:()=>void}){
  const [enabled,setEnabled]=useState(false),[speaking,setSpeaking]=useState(false),[status,setStatus]=useState(''),[caption,setCaption]=useState(''),[roastCaption,setRoastCaption]=useState('');
  const enabledRef=useRef(false);
+ const quipHistory=useRef<{room:string;history:QuipHistory}>({room:'',history:{}});
  const player=useRef<HTMLAudioElement|null>(null);const request=useRef(0);const stage=useRef(0);
  const cue=announcementCue(game),line=cue?lines[cue]:(game.phase.startsWith('tutorial')?'Practice round! Read the rules on the TV and try a vote on your phone. No points are at stake.':'Enjoy the reveal. Voting opens once every answer is on screen.');
  const selected=useRef({url:cue?`/voice/${cue}.wav`:'',text:line as string});
@@ -44,7 +47,16 @@ export default function Announcer({game,muted,onTestEffect}:{game:Game;muted:boo
  const speak=()=>{stop();if(!selected.current.url)return;const version=request.current;const audio=new Audio(selected.current.url);player.current=audio;setStatus('');audio.onended=()=>{if(request.current===version)setSpeaking(false);};audio.onerror=()=>{if(request.current===version){setSpeaking(false);setStatus('Audio could not load. Captions are still available.');}};audio.play().then(()=>{if(request.current===version)setSpeaking(true);}).catch(()=>{if(request.current===version){setSpeaking(false);setStatus('Tap Replay to allow audio playback.');}});};
  // Never wait for synthesis: a queued roast uses the bundled line and a text quip.
  useEffect(()=>{
-  const version=++stage.current;stop();setStatus('');setCaption(line);setRoastCaption('');selected.current={url:cue?`/voice/${cue}.wav`:'',text:line};
+  const version=++stage.current;stop();setStatus('');
+  let selectedCue=cue;
+  if(game.phase==='results'&&!game.paused&&game.match){
+   if(quipHistory.current.room!==game.code){let history:QuipHistory={};try{const saved=JSON.parse(sessionStorage.getItem(`crowd-quips-${game.code}`)||'{}');if(saved&&typeof saved==='object')history=saved;}catch{}quipHistory.current={room:game.code,history};}
+   const moment=game.match.announcerMoment|| (cue==='tie'?'tie':cue==='sweep'?'sweep':cue==='noVotes'?'noVotes':'regular');
+   selectedCue=(selectQuip(quips,moment,game.match.id,quipHistory.current.history)||cue) as Cue;
+   try{sessionStorage.setItem(`crowd-quips-${game.code}`,JSON.stringify(quipHistory.current.history));}catch{}
+  }
+  const selectedLine=selectedCue?lines[selectedCue]:line;
+  setCaption(selectedLine);setRoastCaption('');selected.current={url:selectedCue?`/voice/${selectedCue}.wav`:'',text:selectedLine};
   const target=namedRoast(game);const controller=new AbortController();
   if(!target){if(enabledRef.current)speak();return()=>controller.abort();}
   const text=(game.settings.roasts==='gentle'?gentleLines:roastLines)[target.kind].replace('{name}',()=>target.name);setRoastCaption(text);

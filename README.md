@@ -188,3 +188,9 @@ Click **Copy Room Link** below the QR code in the host lobby, then paste it into
 ## Change the humor mix
 
 The host's lobby **Set the vibe** selector switches between Family, Adult, and Mixed built-in prompts immediately, including before a rematch. Phones display the saved mix. Changes are host-only and lock when the warm-up or game starts. Adult and Mixed may include drinking and suggestive humor. Custom submissions remain available in every mix, so review them for your group. Changing mixes preserves the room's prompt history, players, settings, and approved custom prompts; the fresh-prompt counters update to the selected pool. Restarting keeps the saved mix.
+
+## Announcer variety
+
+Max now has 15 additional bundled recordings for close votes, ties, comebacks, large leads, regular wins, and Crowd Sweeps. The server chooses a result category only after scoring. A close vote is a one-vote head-to-head margin with votes for both answers. A comeback means the winning player was third or lower and climbed at least one leaderboard position; tied scores use competition rank. A large-lead line requires the winner to lead every other player by at least 1,000 points. No-vote, tie, and sweep announcements take priority.
+
+The host browser cycles through each category's lines before recycling, avoids an immediate repeat at the cycle boundary, and keeps its selections in session storage for the room. Refreshing, pausing/resuming, or replaying the same result keeps its selected line. Rematches in the same room retain the decks. A different browser starts fresh; blocked storage falls back to in-memory tracking. Captions match the bundled recording, all result clips fit the seven-second result screen, and playback needs no external voice service. Existing optional local player-name voice generation and public text-roast fallback remain available.

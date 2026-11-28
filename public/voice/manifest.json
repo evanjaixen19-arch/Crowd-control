@@ -70,6 +70,66 @@
     "sweep": {
       "text": "Crowd Sweep! Bonus points unlocked! Great. You've created a monster.",
       "duration": 4.475
+    },
+    "close0": {
+      "text": "One vote apart! This room is one group chat away from civil war.",
+      "duration": 4.6
+    },
+    "close1": {
+      "text": "That was close! Please keep the recount demands inside your own head.",
+      "duration": 4.225
+    },
+    "close2": {
+      "text": "One vote decided it. Suddenly, your friends have become political analysts.",
+      "duration": 5.05
+    },
+    "tie1": {
+      "text": "A tie! Two egos inflated for the price of one.",
+      "duration": 3.4
+    },
+    "tie2": {
+      "text": "Perfectly tied. Even the scoreboard refuses to get involved.",
+      "duration": 4.325
+    },
+    "comeback0": {
+      "text": "A comeback! Apparently the first half was just character development.",
+      "duration": 4.2
+    },
+    "comeback1": {
+      "text": "Moving up! Somebody finally remembered this is a competition.",
+      "duration": 4.075
+    },
+    "comeback2": {
+      "text": "Back in the fight! The redemption arc has a questionable script.",
+      "duration": 3.9
+    },
+    "lead0": {
+      "text": "That lead is getting big! Somebody check the winner for a tiny earpiece.",
+      "duration": 4.4
+    },
+    "lead1": {
+      "text": "Running away with it! The rest of you are providing excellent atmosphere.",
+      "duration": 4.525
+    },
+    "lead2": {
+      "text": "A commanding lead! Confidence is now officially a room hazard.",
+      "duration": 4.275
+    },
+    "results3": {
+      "text": "Points awarded! Your terrible ideas are finally paying rent.",
+      "duration": 4.225
+    },
+    "results4": {
+      "text": "Another winner! This is going straight on an extremely confusing résumé.",
+      "duration": 4.75
+    },
+    "sweep1": {
+      "text": "Crowd Sweep! Total agreement. A deeply suspicious development.",
+      "duration": 4.3
+    },
+    "sweep2": {
+      "text": "A clean sweep! That ego is going to need its own chair.",
+      "duration": 3.55
     }
   }
 }

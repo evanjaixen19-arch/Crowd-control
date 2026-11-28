@@ -15,5 +15,20 @@
   "pause": "Hold that thought. We're taking a breather. Grab a drink. Reconsider nothing.",
   "final": "We have our champion! Look at that scoreboard. Beautiful. Please celebrate responsibly. By which I mean, be completely insufferable about this until the next game.",
   "finalTie": "A tie for the crown! You're sharing the glory. Please settle custody of the imaginary trophy amongst yourselves. What a game!",
-  "sweep": "Crowd Sweep! Bonus points unlocked! Great. You've created a monster."
+  "sweep": "Crowd Sweep! Bonus points unlocked! Great. You've created a monster.",
+  "close0": "One vote apart! This room is one group chat away from civil war.",
+  "close1": "That was close! Please keep the recount demands inside your own head.",
+  "close2": "One vote decided it. Suddenly, your friends have become political analysts.",
+  "tie1": "A tie! Two egos inflated for the price of one.",
+  "tie2": "Perfectly tied. Even the scoreboard refuses to get involved.",
+  "comeback0": "A comeback! Apparently the first half was just character development.",
+  "comeback1": "Moving up! Somebody finally remembered this is a competition.",
+  "comeback2": "Back in the fight! The redemption arc has a questionable script.",
+  "lead0": "That lead is getting big! Somebody check the winner for a tiny earpiece.",
+  "lead1": "Running away with it! The rest of you are providing excellent atmosphere.",
+  "lead2": "A commanding lead! Confidence is now officially a room hazard.",
+  "results3": "Points awarded! Your terrible ideas are finally paying rent.",
+  "results4": "Another winner! This is going straight on an extremely confusing résumé.",
+  "sweep1": "Crowd Sweep! Total agreement. A deeply suspicious development.",
+  "sweep2": "A clean sweep! That ego is going to need its own chair."
 }
