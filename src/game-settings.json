@@ -5,7 +5,8 @@
     "finalWriting": 120,
     "finalVoting": 45,
     "roasts": "playful",
-    "untimed": false
+    "untimed": false,
+    "manualReveals": false
   },
   "timers": {
     "writing": {

@@ -169,7 +169,7 @@ test('custom prompts offer no unrelated safety answer, and requesting one does n
 
 test('host settings are room-scoped, saved across reconnects and restart, and enforced for all four timers',async t=>{
  const {host,connect,game}=await harness(t,{results:60000});const code=host.state.code,otherHost=await connect();await send(otherHost,'create');const players=[];for(let i=0;i<3;i++){const p=await connect();await send(p,'join',{code,name:`Settings ${i}`});players.push(p);}const audience=await connect();await send(audience,'join',{code,name:'Settings audience',audience:true});await assert.rejects(send(players[0],'updateSettings',{settings:{writing:60}}));await assert.rejects(send(audience,'updateSettings',{settings:{writing:60}}));await assert.rejects(send(host,'updateSettings',{settings:{writing:60,finalVoting:999}}));assert.equal(host.state.settings.writing,90);
- const selected={writing:180,voting:60,finalWriting:240,finalVoting:90,roasts:'off',untimed:false};await send(host,'updateSettings',{settings:selected});await until(()=>players.every(p=>p.state.settings.writing===180)&&audience.state.settings.roasts==='off');assert.equal(otherHost.state.settings.writing,90);assert.deepEqual(host.state.settings,selected);
+ const selected={writing:180,voting:60,finalWriting:240,finalVoting:90,roasts:'off',untimed:false,manualReveals:false};await send(host,'updateSettings',{settings:selected});await until(()=>players.every(p=>p.state.settings.writing===180)&&audience.state.settings.roasts==='off');assert.equal(otherHost.state.settings.writing,90);assert.deepEqual(host.state.settings,selected);
  const replacement=await connect();await send(replacement,'join',{code,token:game.rooms.get(code).host,host:true});assert.deepEqual(replacement.state.settings,selected);const resumed=await connect();await send(resumed,'join',players[0].session);assert.deepEqual(resumed.state.settings,selected);await send(host,'control',{command:'start'});
  const checkDuration=(ms)=>assert.ok(host.state.remaining>ms-1000&&host.state.remaining<=ms,`expected ${ms}ms, got ${host.state.remaining}`);
  for(let round=1;round<=3;round++){
@@ -396,4 +396,32 @@ test('untimed writing and voting wait for completion or host skip, including pau
  await until(()=>host.state.phase==='voting');assert.equal(host.state.deadline,0);await delay(100);assert.equal(host.state.phase,'voting');await send(host,'control',{command:'pause'});await send(host,'control',{command:'pause'});assert.equal(host.state.deadline,0);
  const voter=players.find(p=>!p.state.match.own);await send(voter,'vote',{id:host.state.match.answers[0].id});await until(()=>host.state.phase==='results');
  await send(host,'control',{command:'restart'});assert.equal(host.state.settings.untimed,true);await send(host,'updateSettings',{settings:{untimed:false}});assert.equal(game.rooms.get(host.state.code).settings.untimed,false);
+});
+
+test('host-paced reveals hold every answer and result through all three rounds, reject stale clicks and preserve scoring',async t=>{
+ const {host,connect,game}=await harness(t,{writing:60000,voting:60000,results:20,promptReveal:10,answerReveal:10});const players=[];
+ for(let i=0;i<3;i++){const p=await connect();await send(p,'join',{code:host.state.code,name:`Pace${i}`});players.push(p);}
+ await send(host,'updateSettings',{settings:{manualReveals:true}});await send(host,'control',{command:'start'});
+ const expected=()=>({phase:host.state.phase,matchId:host.state.match.id,revealCount:host.state.revealCount});
+ let results=0;
+ for(let round=1;round<=3;round++){
+  await until(()=>players.every(p=>p.state.phase==='writing'&&p.state.round===round));
+  for(const p of players)for(const a of p.state.assignments)await send(p,'answer',{id:a.id,...(round===3?{lines:['First','Second','Third']}:{text:'A punchline worth waiting for'})});
+  for(let index=0;index<(round===3?1:3);index++){
+   await until(()=>host.state.phase==='reveal'&&host.state.index===index);assert.equal(host.state.deadline,0);await delay(30);assert.equal(host.state.revealCount,0);
+   const old=expected();await assert.rejects(send(players[0],'control',{command:'next',expected:old}),/Host only/);
+   await send(host,'control',{command:'pause'});await assert.rejects(send(host,'control',{command:'next',expected:old}),/Resume/);await send(host,'control',{command:'pause'});assert.equal(host.state.deadline,0);
+   const freshHost=await connect();await send(freshHost,'join',host.hostSession);assert.equal(freshHost.state.settings.manualReveals,true);
+   for(let reveal=1;reveal<=host.state.match.answers.length;reveal++){
+    await send(host,'control',{command:'next',expected:expected()});assert.equal(host.state.revealCount,reveal);assert.equal(host.state.deadline,0);await delay(30);assert.equal(host.state.phase,'reveal');assert.equal(host.state.revealCount,reveal);assert.ok(host.state.match.answers.every(a=>a.author===undefined));
+   }
+   await assert.rejects(send(host,'control',{command:'next',expected:old}),/already moved/);
+   await send(host,'control',{command:'next',expected:expected()});await until(()=>players.every(p=>p.state.phase==='voting'));
+   for(const p of players)if(round===3||!p.state.match.own)await send(p,'vote',{id:p.state.match.answers.find(a=>a.id!==p.state.match.ownChoice).id});
+   await until(()=>host.state.phase==='results');const scores=host.state.players.map(p=>p.score);assert.equal(host.state.deadline,0);await delay(40);assert.equal(host.state.phase,'results');
+   const completed=expected();await send(host,'control',{command:'next',expected:completed});await assert.rejects(send(host,'control',{command:'next',expected:completed}));assert.deepEqual(host.state.players.map(p=>p.score),scores);results++;
+  }
+ }
+ await until(()=>host.state.phase==='final');assert.equal(results,7);assert.equal(host.state.awards.length,3);
+ await send(host,'control',{command:'restart'});assert.equal(host.state.settings.manualReveals,true);assert.equal(game.rooms.get(host.state.code).settings.manualReveals,true);
 });

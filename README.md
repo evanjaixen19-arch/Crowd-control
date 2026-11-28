@@ -214,3 +214,7 @@ The bank contains 220 head-to-head setups and 40 three-line finales, split into 
 ### Accessibility controls
 
 Open **Host Settings**, enable **Untimed play**, and save before starting to remove writing, voting, and tutorial deadlines. Reveals and result screens still advance automatically; the host can Pause or Skip. The interface includes a skip link, focus indicators, phase announcements, reduced-motion support, and an option to pause the automatic awards transition. See `ACCESSIBILITY.md` for checks performed and remaining audit work; no ADA/WCAG compliance claim is made.
+
+### Host-paced reveals
+
+Before starting, open **Host Settings**, enable **Host-paced reveals**, and save. Each prompt, answer (or full three-line finale set), and result screen waits for the host. The stage button changes from **Reveal answer/set** to **Open voting**, then **Next** after scoring. Writing/voting keep their normal timers unless Untimed play is also enabled. Automatic pacing is the default. The setting stays with the room on rematches and recovery. Pause/Resume preserves the held screen; stale Next requests cannot skip the following reveal or score a match twice.

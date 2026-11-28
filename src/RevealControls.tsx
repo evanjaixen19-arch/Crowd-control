@@ -1,0 +1,8 @@
+import {useRef,useState} from 'react';
+import type {Socket} from 'socket.io-client';
+export default function RevealControls({socket,phase,matchId,revealCount,total,triple,manual,paused,online,last}:{socket:Socket;phase:string;matchId:string;revealCount:number;total:number;triple:boolean;manual:boolean;paused:boolean;online:boolean;last:boolean}){
+ const button=useRef<HTMLButtonElement>(null);
+ const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ const label=phase==='results'?(last?'NEXT · FINAL SCORES →':'NEXT · KEEP THE SHOW GOING →'):revealCount<total?`REVEAL ${triple?'SET':'ANSWER'} ${revealCount+1} →`:'OPEN VOTING →';
+ return <section className="reveal-controls panel" aria-label="Host reveal controls"><strong>{manual?'YOUR SHOW. YOUR PACE.':'LET IT LAND.'}</strong><p>{paused?'Resume before advancing.':manual?'Take a breath. Let the room laugh. This screen waits for you.':'The screen advances automatically. You can also move it along.'}</p><button ref={button} className="primary" disabled={busy||paused||!online} onClick={()=>{const hadFocus=document.activeElement===button.current;setBusy(true);setError('');socket.timeout(8000).emit('control',{command:'next',expected:{phase,matchId,revealCount}},(err:Error|null,r:{error?:string})=>{setBusy(false);requestAnimationFrame(()=>{if(hadFocus&&button.current&&document.activeElement===document.body)button.current.focus({preventScroll:true});});if(err||r?.error)setError(err?'No reply yet. Check the current screen before retrying.':r.error!);});}}>{busy?'ADVANCING…':label}</button>{error&&<p role="alert">{error}</p>}</section>;
+}

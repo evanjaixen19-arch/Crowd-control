@@ -31,3 +31,7 @@ Status: partial source and local-browser audit, with fixes. **No claim of comple
 
 Technical reference: https://www.w3.org/TR/WCAG22/
 DOJ guidance: https://www.ada.gov/resources/web-guidance/
+
+## Follow-up: host-paced reveals
+
+Host Settings now also offers **Host-paced reveals**. Enabling it removes automatic deadlines for prompt/answer reveals and results. Combine it with Untimed play to hold writing, voting, reveals, and results until participant completion or host advancement. The finale presentation still has its separately controllable awards transition. The stage Next control stays mounted between answer reveals to preserve keyboard focus. Automatic pacing remains available by leaving the setting off. Automated tests cover all seven matchups, hidden author information, pause/resume, host reconnection, stale requests, scores, and rematch persistence.
