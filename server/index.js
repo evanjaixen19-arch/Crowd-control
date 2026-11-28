@@ -1,4 +1,5 @@
 import express from 'express';
+import {openRecoveryStore} from './recovery-store.js';
 import {publicAddress} from './network.js';
 import {createServer} from 'node:http';
 import {networkInterfaces} from 'node:os';
@@ -11,7 +12,7 @@ const app=express(),http=createServer(app),io=new Server(http,{maxHttpBufferSize
 const publicUrl=publicAddress();
 const addresses=()=>Object.values(networkInterfaces()).flat().filter(n=>n&&n.family==='IPv4'&&!n.internal).map(n=>`http://${n.address}:${port}`);
 app.get('/api/network',(_,res)=>res.json({urls:publicUrl?[publicUrl]:addresses(),public:!!publicUrl}));
-app.get('/api/health',(_,res)=>res.json({ok:true}));
+app.get('/api/health',(_,res)=>{const recovery=game?.recoveryStatus()??{enabled:false,unavailable:false};res.status(recovery.unavailable?503:200).json({ok:!recovery.unavailable,recovery});});
 const roasts=createRoasts();
 let game;
 app.use(express.json({limit:'2kb'}));
@@ -19,5 +20,7 @@ app.post('/api/roast',createRoastHandler(code=>game.rooms.get(code),roasts));
 app.get('/api/roast-audio/:file',(req,res)=>{if(!/^[a-f0-9]{64}\.wav$/.test(req.params.file))return res.sendStatus(404);res.sendFile(roasts.directory+req.params.file);});
 app.use(express.static(fileURLToPath(new URL('../dist',import.meta.url))));
 app.get('*',(_,res)=>res.sendFile(fileURLToPath(new URL('../dist/index.html',import.meta.url))));
-game=attachGame(io,{onChange:r=>{if(r.settings.roasts==='off')return;for(const p of r.players)for(const kind of ['win','miss','final'])roasts.request(kind,p.name,r.settings.roasts);}});
+let store;
+if(process.env.DATABASE_URL){try{store=await openRecoveryStore(process.env.DATABASE_URL);}catch{console.error('Could not initialize game recovery. Check DATABASE_URL and database availability.');process.exit(1);}}
+game=attachGame(io,{initialRooms:store?.snapshots,persist:store?checkpoints=>store.save(checkpoints):null,onChange:r=>{if(r.settings.roasts==='off')return;for(const p of r.players)for(const kind of ['win','miss','final'])roasts.request(kind,p.name,r.settings.roasts);}});
 process.on('exit',()=>roasts.close());http.listen(port,'0.0.0.0',()=>console.log(`\n CROWD CONTROL\n TV: http://localhost:${port}\n Phones: ${addresses().join(' or ')}\n Keep this terminal open.\n`));

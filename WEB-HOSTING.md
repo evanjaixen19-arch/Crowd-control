@@ -28,3 +28,7 @@ A room expires after 30 minutes with no connected controllers or host. Connected
 GitHub's **Game checks** workflow runs the multiplayer suite and production build on pushes to `main`, pull requests targeting `main`, and manual runs from Actions. It uses Node 22 on Linux, locked dependencies, read-only repository permissions, and no deployment secrets. Superseded runs are canceled.
 
 After the first check succeeds, change the existing Render service's **Settings → Deploy → Auto-Deploy** from **On Commit** to **After CI Checks Pass**, then save. Until this dashboard setting is changed, Render can deploy before tests finish. A failed check blocks automatic deployment in the new mode; manual deployment remains a manual override. The workflow itself does not start a public game or modify live rooms. Service deployments still clear rooms, so publish between games.
+
+## Durable recovery
+
+Set server-only `DATABASE_URL` to a free Neon Postgres connection string to enable recovery. See `GAME-RECOVERY.md` for setup, retention, failure behavior, and a restart verification checklist. Without this optional setting, the original in-memory behavior remains. Recovery-enabled deployments restore active games paused; the host reconnects and resumes instead of creating a new room.
