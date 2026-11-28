@@ -198,3 +198,7 @@ The host browser cycles through each category's lines before recycling, avoids a
 ### Practice Party
 
 Create a room on the TV, choose **Add two practice bots** in the lobby, then scan the QR code and join as a player from your phone. Start normally to try the warm-up, all three rounds, voting, announcer, and final scores with one human. Bots are labeled and use bundled, prompt-specific answers; no paid service or API is involved. Practice uses built-in prompts. Pause, reconnection, and saved game recovery work as usual. After restarting to the lobby, choose **Remove bots · Back to real party** before inviting your group. Practice scores reset on restart, just like regular games.
+
+### Guided player setup
+
+Each phone is guided through room code, nickname, and mascot selection. QR codes and shared room links skip the room-code step. After choosing a mascot (or keeping the automatically assigned one), tap **Looking good · I’m ready**. The confirmation screen explains that the controller advances automatically when the host starts. Audience members go straight to their waiting screen. Rules and optional custom prompts are tucked below setup; no player accounts are needed.
