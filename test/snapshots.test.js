@@ -13,3 +13,8 @@ test('paused time survives outages; lobby/finale do not gain a pause; incompatib
  for(const phase of ['lobby','final']){original.phase=phase;original.paused=false;assert.equal(restoreRoom(snapshotRoom(original,10000),20000).paused,false);}
  assert.equal(restoreRoom({version:2}),null);assert.equal(restoreRoom(snapshotRoom(original,10000),86410001),null);
 });
+test('practice bots survive recovery as available players while humans reconnect',()=>{
+ const original=room();original.practiceParty=true;original.players.push({id:'bot',bot:true,connected:true,score:400});
+ const restored=restoreRoom(JSON.parse(JSON.stringify(snapshotRoom(original,10000))),20000);
+ assert.equal(restored.practiceParty,true);assert.equal(restored.players[1].connected,true);assert.equal(restored.players[0].connected,false);assert.equal(restored.players[1].score,400);assert.equal(restored.paused,true);
+});

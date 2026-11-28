@@ -13,7 +13,7 @@ export function restoreRoom(snapshot,now=Date.now()){
  if(!r||!(/^[A-Z]{4}$/).test(r.code)||typeof r.host!=='string'||!Array.isArray(r.players)||!Array.isArray(r.audience)||!Array.isArray(r.matches))return null;
  for(const key of SETS)r[key]=new Set(r[key]||[]);
  r.promptHistory=new Map(r.promptHistory||[]);
- for(const p of [...r.players,...r.audience])p.connected=false;
+ for(const p of [...r.players,...r.audience])p.connected=!!p.bot;
  // Never silently consume writing or voting time during a server outage.
  if(ACTIVE.has(r.phase)){r.paused=true;r.remaining=Math.max(0,r.remaining||0);r.recovered=true;}
  r.deadline=0;r.lastActive=now;r.idleSince=now;

@@ -320,3 +320,39 @@ test('durable commands are acknowledged and broadcast only after their checkpoin
  await until(()=>!!release);assert.equal(acknowledged,false);assert.equal(p.state.category,'mixed');
  hold=false;release();await pending;await until(()=>p.state.category==='adult');assert.equal(acknowledged,true);
 });
+
+test('practice party runs three rounds with one phone, pauses bots and returns to real play',async t=>{
+ const {host,connect,game}=await harness(t,undefined,{botDelayMs:40});
+ const human=await connect();await send(human,'join',{code:host.state.code,name:'Solo'});
+ await assert.rejects(send(human,'setPractice',{enabled:true}),/Host only/);
+ await send(host,'setPractice',{enabled:true});await send(host,'setPractice',{enabled:true});
+ assert.equal(host.state.players.length,3);assert.equal(host.state.players.filter(p=>p.bot).length,2);assert.equal(human.state.practiceParty,true);
+ await send(host,'control',{command:'tutorial'});await until(()=>host.state.practice.total===2);await send(human,'practiceVote',{id:'a'});
+ await send(host,'control',{command:'skip'});await send(host,'control',{command:'skip'});
+ await assert.rejects(send(host,'setPractice',{enabled:false}),/lobby/);
+ await send(host,'control',{command:'pause'});await delay(80);
+ const room=game.rooms.get(host.state.code);assert.ok(room.matches.every(m=>Object.keys(m.answers).length===0));
+ await send(host,'control',{command:'pause'});
+ let matchups=0;
+ for(let round=1;round<=3;round++){
+  await until(()=>human.state.phase==='writing'&&human.state.round===round);
+  for(const a of human.state.assignments)await send(human,'answer',{id:a.id,...(round===3?{lines:['One','Two','Three']}:{text:'My solo punchline'})});
+  for(let i=0;i<(round===3?1:3);i++){
+   await until(()=>['voting','results'].includes(human.state.phase)&&human.state.index===i);
+   if(human.state.phase==='voting'&&(round===3||!human.state.match.own))await send(human,'vote',{id:human.state.match.answers.find(a=>a.id!==human.state.match.ownChoice&&!a.missing).id});
+   await until(()=>host.state.phase==='results');assert.ok(host.state.match.answers.every(a=>!a.missing));
+   const m=room.matches[i];for(const p of room.players.filter(p=>p.bot))assert.notEqual(m.votes[p.id],p.id);
+   matchups++;await send(host,'control',{command:'skip'});
+  }
+ }
+ await until(()=>host.state.phase==='final');assert.equal(matchups,7);assert.ok(host.state.players.some(p=>p.score>0));
+ const saved=human.session;human.disconnect();const again=await connect();await send(again,'join',saved);assert.equal(again.state.practiceParty,true);
+ await send(host,'control',{command:'restart'});await send(host,'setPractice',{enabled:false});assert.equal(host.state.practiceParty,false);assert.equal(host.state.players.length,1);assert.ok(host.state.players.every(p=>!p.bot&&p.score===0));
+ await assert.rejects(send(host,'control',{command:'start'}),/3 players/);
+});
+test('practice requires a human controller and respects the twelve-seat cap',async t=>{
+ const {host,connect}=await harness(t);await send(host,'setPractice',{enabled:true});
+ await assert.rejects(send(host,'control',{command:'start'}));await assert.rejects(send(host,'control',{command:'tutorial'}));
+ await send(host,'setPractice',{enabled:false});for(let i=0;i<11;i++){const p=await connect();await send(p,'join',{code:host.state.code,name:`Seat${i}`});}
+ await assert.rejects(send(host,'setPractice',{enabled:true}),/two free seats/);assert.equal(host.state.players.length,11);assert.equal(host.state.practiceParty,false);
+});
