@@ -1,0 +1,75 @@
+{
+  "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+  "voice": "am_fenrir",
+  "speed": 1.03,
+  "clips": {
+    "lobby": {
+      "text": "Oh, this crowd looks dangerous. I like it. Welcome to Crowd Control! I’m Max Volume. Tonight, your worst ideas might be your best chance at winning. Grab your phones. Trust your instincts. Unless your instincts are terrible. Ready? Let’s make this room laugh!",
+      "duration": 15.625
+    },
+    "writing1": {
+      "text": "All right, let's find out who brought the funny. Two prompts are waiting on your phones. Answer both. Keep an eye on the clock. Keep it short, make it weird, and please don't explain the joke.",
+      "duration": 11.4
+    },
+    "writing2": {
+      "text": "Round two! Double points. Same questionable judgment. Check your phones and answer both prompts. Your clock is running. I believe in you. Some of you more than others.",
+      "duration": 10.15
+    },
+    "writing3": {
+      "text": "Here we go! Triple Trouble! Everybody gets the same prompt. Write three answers on your phone. The crowd votes for your whole set. It's triple points. Keep an eye on the clock. Start strong. Finish stronger. Or at least finish.",
+      "duration": 13.75
+    },
+    "voting0": {
+      "text": "All right, pick your favorite answer on your phone. If you wrote one, sit this vote out. Let your friends judge your life choices.",
+      "duration": 8.05
+    },
+    "voting1": {
+      "text": "Which answer gets your vote? Tap your favorite on your phone. The authors sit this one out. Democracy has never had lower stakes.",
+      "duration": 8
+    },
+    "voting2": {
+      "text": "Okay, crowd. Make your choice! Vote on your phone. If you wrote an answer, enjoy this brief moment of anonymity.",
+      "duration": 7.175
+    },
+    "voting3": {
+      "text": "Three lines. One vote! Pick your favorite complete set on your phone. The clock is running. You still can't vote for yourself. Your ego will survive.",
+      "duration": 9.275
+    },
+    "results0": {
+      "text": "The crowd has spoken. Please accept these points instead of a meaningful prize.",
+      "duration": 5.15
+    },
+    "results1": {
+      "text": "Well played! Remember this moment. Bring it up at every future gathering.",
+      "duration": 4.475
+    },
+    "results2": {
+      "text": "There it is! Somewhere, an English teacher just felt a disturbance.",
+      "duration": 4
+    },
+    "tie": {
+      "text": "It's a tie! Shared glory. Twice the bragging. This should be unbearable.",
+      "duration": 4.3
+    },
+    "noVotes": {
+      "text": "No votes? Wow. A bold collective statement. Let's move on.",
+      "duration": 3.975
+    },
+    "pause": {
+      "text": "Hold that thought. We're taking a breather. Grab a drink. Reconsider nothing.",
+      "duration": 4.625
+    },
+    "final": {
+      "text": "We have our champion! Look at that scoreboard. Beautiful. Please celebrate responsibly. By which I mean, be completely insufferable about this until the next game.",
+      "duration": 10.05
+    },
+    "finalTie": {
+      "text": "A tie for the crown! You're sharing the glory. Please settle custody of the imaginary trophy amongst yourselves. What a game!",
+      "duration": 8.025
+    },
+    "sweep": {
+      "text": "Crowd Sweep! Bonus points unlocked! Great. You've created a monster.",
+      "duration": 4.475
+    }
+  }
+}

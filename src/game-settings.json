@@ -1,0 +1,6 @@
+{
+ "defaults":{"writing":90,"voting":25,"finalWriting":120,"finalVoting":45,"roasts":"playful"},
+ "timers":{"writing":{"label":"Writing · rounds 1–2","values":[60,90,120,180]},"voting":{"label":"Voting · rounds 1–2","values":[15,25,40,60]},"finalWriting":{"label":"Triple Trouble writing","values":[90,120,180,240]},"finalVoting":{"label":"Triple Trouble voting","values":[30,45,60,90]}},
+ "presets":[{"name":"Quick","writing":60,"voting":15,"finalWriting":90,"finalVoting":30},{"name":"Classic","writing":90,"voting":25,"finalWriting":120,"finalVoting":45},{"name":"Relaxed","writing":120,"voting":40,"finalWriting":180,"finalVoting":60}],
+ "roasts":[{"value":"off","label":"Off · no player-name roasts"},{"value":"gentle","label":"Gentle · light encouragement"},{"value":"playful","label":"Playful · friendly teasing"}]
+}
