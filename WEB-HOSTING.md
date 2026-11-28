@@ -22,3 +22,9 @@ The free address is a subdomain, not ownership of a custom `.com` domain. A Rend
 The server caps rooms at 100 and creation at a burst of 30 per transport address, refilling one slot per 10 seconds. It does not trust client-supplied forwarding headers; shared proxies or networks may share this allowance. Socket requests have a burst allowance of 80 per connection, refilling 25 per second; reconnecting starts a new connection allowance. Messages are capped at 16 KB. These are basic resource guards, not comprehensive protection against coordinated abuse. Room creation always generates a cryptographically random host token.
 
 A room expires after 30 minutes with no connected controllers or host. Connected rooms do not expire merely because they have been open for hours. Reconnect messages explain server wake-up delays and missing rooms. Room state still does not survive a server restart. Deploy between games.
+
+## Automatic checks before deployment
+
+GitHub's **Game checks** workflow runs the multiplayer suite and production build on pushes to `main`, pull requests targeting `main`, and manual runs from Actions. It uses Node 22 on Linux, locked dependencies, read-only repository permissions, and no deployment secrets. Superseded runs are canceled.
+
+After the first check succeeds, change the existing Render service's **Settings → Deploy → Auto-Deploy** from **On Commit** to **After CI Checks Pass**, then save. Until this dashboard setting is changed, Render can deploy before tests finish. A failed check blocks automatic deployment in the new mode; manual deployment remains a manual override. The workflow itself does not start a public game or modify live rooms. Service deployments still clear rooms, so publish between games.
