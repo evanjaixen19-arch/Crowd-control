@@ -18,3 +18,7 @@ test('practice bots survive recovery as available players while humans reconnect
  const restored=restoreRoom(JSON.parse(JSON.stringify(snapshotRoom(original,10000))),20000);
  assert.equal(restored.practiceParty,true);assert.equal(restored.players[1].connected,true);assert.equal(restored.players[0].connected,false);assert.equal(restored.players[1].score,400);assert.equal(restored.paused,true);
 });
+test('prompt feedback choices and prompt metadata survive a JSON checkpoint',()=>{
+ const original=room();original.promptFeedback=[{id:'match',promptId:'f1',prompt:'An original setup',category:'family',round:1,practice:false,votes:{a:'loved',b:'replace'}}];
+ const restored=restoreRoom(JSON.parse(JSON.stringify(snapshotRoom(original,10000))),20000);assert.deepEqual(restored.promptFeedback,original.promptFeedback);
+});

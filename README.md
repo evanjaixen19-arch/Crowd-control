@@ -218,3 +218,7 @@ Open **Host Settings**, enable **Untimed play**, and save before starting to rem
 ### Host-paced reveals
 
 Before starting, open **Host Settings**, enable **Host-paced reveals**, and save. Each prompt, answer (or full three-line finale set), and result screen waits for the host. The stage button changes from **Reveal answer/set** to **Open voting**, then **Next** after scoring. Writing/voting keep their normal timers unless Untimed play is also enabled. Automatic pacing is the default. The setting stays with the room on rematches and recovery. Pause/Resume preserves the held screen; stale Next requests cannot skip the following reveal or score a match twice.
+
+### Prompt feedback
+
+After each matchup, players can optionally choose **Loved it** or **Replace it** to rate the prompt rather than the competing answers. A player can change their choice while the result screen remains open; repeat requests overwrite rather than add votes. Bots, audience, and the host screen do not submit ratings. Scores and prompt selection do not change. The host can open **Prompt feedback** on results/finale screens and download a JSON report containing prompt IDs/text, round/category, practice flag, and aggregate counts. It excludes the roster, individual rating records, and reconnect credentials, but custom prompt text itself may contain personal information—review it before sharing. There is no external analytics service or automatic upload. Feedback stays with room recovery checkpoints; **download before restarting**, which clears the report.

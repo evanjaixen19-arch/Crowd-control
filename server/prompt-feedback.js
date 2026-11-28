@@ -1,0 +1,1 @@
+export function feedbackSummary(records=[]){return records.map(({id,promptId,prompt,category,round,practice,votes={}})=>({id,promptId,prompt,category,round,practice:!!practice,loved:Object.values(votes).filter(v=>v==='loved').length,replace:Object.values(votes).filter(v=>v==='replace').length}));}

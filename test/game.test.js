@@ -425,3 +425,17 @@ test('host-paced reveals hold every answer and result through all three rounds, 
  await until(()=>host.state.phase==='final');assert.equal(results,7);assert.equal(host.state.awards.length,3);
  await send(host,'control',{command:'restart'});assert.equal(host.state.settings.manualReveals,true);assert.equal(game.rooms.get(host.state.code).settings.manualReveals,true);
 });
+
+test('prompt feedback is editable, private, room-scoped, reconnectable and separate from scores',async t=>{
+ const {host,connect,game}=await harness(t);const players=[];for(let i=0;i<3;i++){const p=await connect();await send(p,'join',{code:host.state.code,name:`Rate${i}`});players.push(p);}
+ const audience=await connect();await send(audience,'join',{code:host.state.code,name:'Watcher',audience:true});const outsider=await connect();await send(outsider,'create');
+ await assert.rejects(send(players[0],'promptFeedback',{id:'fake',choice:'loved'}));await send(host,'control',{command:'start'});await send(host,'control',{command:'skip'});await until(()=>host.state.phase==='voting');await send(host,'control',{command:'skip'});
+ const id=host.state.match.id,scores=host.state.players.map(p=>p.score),room=game.rooms.get(host.state.code);
+ await assert.rejects(send(host,'promptFeedback',{id,choice:'loved'}));await assert.rejects(send(audience,'promptFeedback',{id,choice:'loved'}));await assert.rejects(send(outsider,'promptFeedback',{id,choice:'loved'}));await assert.rejects(send(players[0],'promptFeedback',{id,choice:'wrong'}));
+ await send(players[0],'promptFeedback',{id,choice:'loved'});await send(players[0],'promptFeedback',{id,choice:'loved'});await send(players[1],'promptFeedback',{id,choice:'replace'});
+ assert.equal(host.state.promptFeedback[0].loved,1);assert.equal(host.state.promptFeedback[0].replace,1);assert.equal(players[0].state.match.feedbackChoice,'loved');assert.equal(players[1].state.match.feedbackChoice,'replace');assert.deepEqual(players[2].state.promptFeedback,[]);assert.equal(players[2].state.match.feedbackChoice,undefined);assert.equal(host.state.promptFeedback[0].votes,undefined);assert.equal(host.state.match.feedbackChoice,undefined);
+ await send(players[0],'promptFeedback',{id,choice:'replace'});assert.equal(host.state.promptFeedback[0].loved,0);assert.equal(host.state.promptFeedback[0].replace,2);assert.deepEqual(host.state.players.map(p=>p.score),scores);
+ const saved=players[0].session;players[0].disconnect();const again=await connect();await send(again,'join',saved);assert.equal(again.state.match.feedbackChoice,'replace');await send(host,'control',{command:'pause'});await assert.rejects(send(again,'promptFeedback',{id,choice:'loved'}));await send(host,'control',{command:'pause'});
+ await send(host,'control',{command:'skip'});await until(()=>host.state.phase==='voting');await send(host,'control',{command:'skip'});await assert.rejects(send(again,'promptFeedback',{id,choice:'loved'}));assert.equal(host.state.promptFeedback.length,2);assert.equal(room.promptFeedback[0].votes[again.state.me],'replace');
+ await send(host,'control',{command:'restart'});assert.deepEqual(room.promptFeedback,[]);assert.deepEqual(host.state.promptFeedback,[]);
+});
