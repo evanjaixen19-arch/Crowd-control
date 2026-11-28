@@ -356,3 +356,16 @@ test('practice requires a human controller and respects the twelve-seat cap',asy
  await send(host,'setPractice',{enabled:false});for(let i=0;i<11;i++){const p=await connect();await send(p,'join',{code:host.state.code,name:`Seat${i}`});}
  await assert.rejects(send(host,'setPractice',{enabled:true}),/two free seats/);assert.equal(host.state.players.length,11);assert.equal(host.state.practiceParty,false);
 });
+
+test('lobby readiness is authoritative, controller-only, survives reconnect and resets on edits and rematch',async t=>{
+ const {host,connect,game}=await harness(t);const p=await connect();await send(p,'join',{code:host.state.code,name:'Ready Player'});
+ await assert.rejects(send(host,'setReady',{ready:true}));await assert.rejects(send(p,'setReady',{ready:'yes'}));
+ await send(p,'setReady',{ready:true});assert.equal(host.state.players[0].ready,true);
+ const session=p.session;p.disconnect();await until(()=>!host.state.players[0].connected);assert.equal(host.state.players[0].ready,true);
+ const again=await connect();await send(again,'join',session);assert.equal(again.state.players[0].ready,true);
+ await send(again,'selectMascot',{id:again.state.players[0].mascotId});assert.equal(host.state.players[0].ready,false);
+ await send(again,'setReady',{ready:true});await send(again,'setReady',{ready:false});assert.equal(host.state.players[0].ready,false);
+ await send(host,'setPractice',{enabled:true});assert.ok(host.state.players.filter(p=>p.bot).every(p=>p.ready));
+ await send(again,'setReady',{ready:true});await send(host,'control',{command:'start'});await assert.rejects(send(again,'setReady',{ready:true}));
+ await send(host,'control',{command:'restart'});assert.equal(host.state.players.find(p=>!p.bot).ready,false);assert.equal(game.rooms.get(host.state.code).players.find(p=>!p.bot).ready,false);
+});

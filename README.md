@@ -202,3 +202,7 @@ Create a room on the TV, choose **Add two practice bots** in the lobby, then sca
 ### Guided player setup
 
 Each phone is guided through room code, nickname, and mascot selection. QR codes and shared room links skip the room-code step. After choosing a mascot (or keeping the automatically assigned one), tap **Looking good · I’m ready**. The confirmation screen explains that the controller advances automatically when the host starts. Audience members go straight to their waiting screen. Rules and optional custom prompts are tucked below setup; no player accounts are needed.
+
+### Guided hosting and ready checks
+
+After creating a room, the host chooses Real Party or Practice Party, Family/Adult/Mixed prompts, and Quick/Classic/Relaxed pacing. Each choice saves before the next step. The final step displays the join QR code, roster, and live ready count. Players confirm readiness on their phones; bots are automatically ready. Offline players do not count as ready. The normal start button unlocks when at least three players are all ready; **Start anyway with current players** lets the host proceed with unfinished setup. Changing a mascot clears that player's readiness. Reconnecting preserves readiness; restarting clears human readiness for the next game. **Edit party setup** reopens the guided choices, and Host Settings retains individual timer and roast controls.
