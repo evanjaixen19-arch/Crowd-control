@@ -7,7 +7,7 @@ import {Server} from 'socket.io';
 import {attachGame} from './game.js';
 import {createRoasts} from './roasts.js';
 import {createRoastHandler} from './roast-route.js';
-const app=express(),http=createServer(app),io=new Server(http);const port=Number(process.env.PORT)||3000;
+const app=express(),http=createServer(app),io=new Server(http,{maxHttpBufferSize:16384});const port=Number(process.env.PORT)||3000;
 const publicUrl=publicAddress();
 const addresses=()=>Object.values(networkInterfaces()).flat().filter(n=>n&&n.family==='IPv4'&&!n.internal).map(n=>`http://${n.address}:${port}`);
 app.get('/api/network',(_,res)=>res.json({urls:publicUrl?[publicUrl]:addresses(),public:!!publicUrl}));

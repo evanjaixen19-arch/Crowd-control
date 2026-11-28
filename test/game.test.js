@@ -263,3 +263,19 @@ test('host changes lobby humor with validation, rematch history and category-spe
  await send(host,'setCategory',{category:'adult'});assert.equal(host.state.promptHistory.fresh,57);
  await send(host,'control',{command:'start'});assert.ok(room.matches.every(m=>!used.includes(m.prompt.id)));
 });
+
+test('malformed socket packets are rejected without crashing the room',async t=>{
+ const {host}=await harness(t);
+ const result=await new Promise(resolve=>host.emit('create',null,resolve));assert.match(result.error,/Invalid request/);
+ host.emit('control',{command:'start'},'invalid acknowledgement');await delay(20);
+ await send(host,'setCategory',{category:'adult'});assert.equal(host.state.category,'adult');
+});
+test('room capacity and abandonment cleanup preserve connected rooms',async t=>{
+ const http=createServer(),io=new Server(http),game=attachGame(io,{maxRooms:1,roomIdleMs:35,tickMs:5});
+ await new Promise(resolve=>http.listen(0,'127.0.0.1',resolve));const sockets=[];
+ t.after(()=>{sockets.forEach(s=>s.disconnect());game.close();io.close();http.close();});
+ const open=async()=>{const s=client(`http://127.0.0.1:${http.address().port}`,{forceNew:true});sockets.push(s);await new Promise(resolve=>s.on('connect',resolve));return s;};
+ const a=await open(),b=await open();await send(a,'create',{token:'guessable'});assert.notEqual([...game.rooms.values()][0].host,'guessable');
+ await assert.rejects(send(b,'create'),/full/);await delay(70);assert.equal(game.rooms.size,1);
+ a.disconnect();await until(()=>game.rooms.size===0);await send(b,'create');assert.equal(game.rooms.size,1);
+});

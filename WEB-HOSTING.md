@@ -5,7 +5,7 @@ This uses one free Node web service for the React frontend and Socket.IO server.
 ## Deploy
 
 1. Create a free Render account and put the game source in a GitHub repository you control. Include `package-lock.json`, `render.yaml`, `server/`, `src/`, `public/`, `test/`, and the root build files. Exclude `node_modules`, `.voice-cache`, local environment files, and preview screenshots. Never upload session credentials.
-2. In Render, create a Blueprint from that repository. Review the service: **Free** plan, Node runtime, build `npm ci && npm run build`, start `node server/index.js`, health check `/api/health`. Do not add a paid database or disk.
+2. In Render, create a Blueprint from that repository. Review the service: **Free** plan, Node runtime, build `npm ci --include=dev && npm run build`, start `node server/index.js`, health check `/api/health`. Do not add a paid database or disk.
 3. Deploy and open the HTTPS address Render assigns. It automatically supplies `RENDER_EXTERNAL_URL`; the game uses it for room QR codes and links. If using another provider, set `PUBLIC_URL` to your public HTTPS origin.
 4. Create a room and test with two or more phones. Check that the QR code contains the public address and that the practice vote works from a phone on cellular data.
 
@@ -16,3 +16,9 @@ Render free services sleep after 15 minutes without inbound HTTP or WebSocket me
 Bundled announcer recordings and effects work online. Dynamic player-name voice generation needs the optional local voice worker, so public hosting uses the existing bundled narration and text-quips fallback. No paid voice API is required.
 
 The free address is a subdomain, not ownership of a custom `.com` domain. A Render hosting account is needed, but guests need no accounts. Choose only the Free service plan; review current provider limits at https://render.com/docs/free before publishing.
+
+## Public-server protections
+
+The server caps rooms at 100 and creation at a burst of 30 per transport address, refilling one slot per 10 seconds. It does not trust client-supplied forwarding headers; shared proxies or networks may share this allowance. Socket requests have a burst allowance of 80 per connection, refilling 25 per second; reconnecting starts a new connection allowance. Messages are capped at 16 KB. These are basic resource guards, not comprehensive protection against coordinated abuse. Room creation always generates a cryptographically random host token.
+
+A room expires after 30 minutes with no connected controllers or host. Connected rooms do not expire merely because they have been open for hours. Reconnect messages explain server wake-up delays and missing rooms. Room state still does not survive a server restart. Deploy between games.
